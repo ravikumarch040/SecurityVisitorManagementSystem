@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Users, LogIn, LogOut, AlertTriangle, Package } from 'lucide-react';
+import { locationsApi } from '../../api/locations';
 
 const stats = [
   { label: 'On-Site Visitors', value: '—', icon: Users, color: '#2563eb' },
@@ -9,12 +11,17 @@ const stats = [
 ];
 
 export default function DashboardPage() {
+  useEffect(() => {
+    // Keep a lightweight authenticated probe so 401 interceptor can expire sessions consistently.
+    locationsApi.getAll().catch(() => {});
+  }, []);
+
   return (
-    <div>
+    <div data-testid="dashboard-page">
       <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1.5rem' }}>Dashboard</h1>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
         {stats.map(({ label, value, icon: Icon, color }) => (
-          <div key={label} style={{ background: 'white', borderRadius: '8px', padding: '1.25rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <div key={label} data-testid="dashboard-stat-card" style={{ background: 'white', borderRadius: '8px', padding: '1.25rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
                 <p style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</p>

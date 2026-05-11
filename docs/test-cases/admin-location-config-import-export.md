@@ -1,0 +1,253 @@
+# Test suite: Admin - Location import/export
+
+Config portability.
+
+---
+
+### TC-ADM-CFG-01: Export JSON roundtrip tolerance
+
+- Layer: unit
+- Priority: P3
+- Type: happy
+- Traces to: FR-002 config portability
+- Source code under test: `ExportLocationConfigQueryHandler`, `ImportLocationConfigCommandHandler`
+
+Preconditions:
+- System under test configured (see Layer)
+- Seeded data as needed per automation guide
+
+Test data:
+- Inputs bundle #1 (see Traces)
+
+Steps:
+1. Arrange state and authentication or anonymous context
+2. Execute MediatR handler or HTTP request per Layer
+3. Verify database rows response payload and side effects
+
+Expected results:
+- Outcome matches requirement scope for: Export JSON roundtrip tolerance
+- Tenant boundaries respected for negative isolation cases
+
+Post-conditions:
+- Integration: Respawn reset; Unit: dispose db context
+
+Notes:
+- Automation target layer `unit` (see `docs/test-plan.md`)
+
+
+### TC-ADM-CFG-02: Invalid import graceful
+
+- Layer: api-integration
+- Priority: P3
+- Type: happy
+- Traces to: FR-002 config portability
+- Source code under test: `ExportLocationConfigQueryHandler`, `ImportLocationConfigCommandHandler`
+
+Preconditions:
+- System under test configured (see Layer)
+- Seeded data as needed per automation guide
+
+Test data:
+- Inputs bundle #2 (see Traces)
+
+Steps:
+1. Arrange state and authentication or anonymous context
+2. Execute MediatR handler or HTTP request per Layer
+3. Verify database rows response payload and side effects
+
+Expected results:
+- Outcome matches requirement scope for: Invalid import graceful
+- Tenant boundaries respected for negative isolation cases
+
+Post-conditions:
+- Integration: Respawn reset; Unit: dispose db context
+
+Notes:
+- Automation target layer `api-integration` (see `docs/test-plan.md`)
+
+
+### TC-ADM-CFG-03: ADM-CFG: extended coverage item 3
+
+- Layer: manual-only
+- Priority: P3
+- Type: happy
+- Traces to: FR-002 config portability
+- Source code under test: `ExportLocationConfigQueryHandler`, `ImportLocationConfigCommandHandler`
+
+Preconditions:
+- System under test configured (see Layer)
+- Seeded data as needed per automation guide
+
+Test data:
+- Inputs bundle #3 (see Traces)
+
+Steps:
+1. Arrange state and authentication or anonymous context
+2. Execute MediatR handler or HTTP request per Layer
+3. Verify database rows response payload and side effects
+
+Expected results:
+- Outcome matches requirement scope for: ADM-CFG: extended coverage item 3
+- Tenant boundaries respected for negative isolation cases
+
+Post-conditions:
+- Integration: Respawn reset; Unit: dispose db context
+
+Notes:
+- Automation target layer `manual-only` (see `docs/test-plan.md`)
+
+
+### TC-ADM-CFG-04: ADM-CFG: extended coverage item 4
+
+- Layer: unit
+- Priority: P3
+- Type: happy
+- Traces to: FR-002 config portability
+- Source code under test: `ExportLocationConfigQueryHandler`, `ImportLocationConfigCommandHandler`
+
+Preconditions:
+- System under test configured (see Layer)
+- Seeded data as needed per automation guide
+
+Test data:
+- Inputs bundle #4 (see Traces)
+
+Steps:
+1. Arrange state and authentication or anonymous context
+2. Execute MediatR handler or HTTP request per Layer
+3. Verify database rows response payload and side effects
+
+Expected results:
+- Outcome matches requirement scope for: ADM-CFG: extended coverage item 4
+- Tenant boundaries respected for negative isolation cases
+
+Post-conditions:
+- Integration: Respawn reset; Unit: dispose db context
+
+Notes:
+- Automation target layer `unit` (see `docs/test-plan.md`)
+
+
+### TC-ADM-CFG-05: ADM-CFG: extended coverage item 5
+
+- Layer: api-integration
+- Priority: P3
+- Type: happy
+- Traces to: FR-002 config portability
+- Source code under test: `ExportLocationConfigQueryHandler`, `ImportLocationConfigCommandHandler`
+
+Preconditions:
+- System under test configured (see Layer)
+- Seeded data as needed per automation guide
+
+Test data:
+- Inputs bundle #5 (see Traces)
+
+Steps:
+1. Arrange state and authentication or anonymous context
+2. Execute MediatR handler or HTTP request per Layer
+3. Verify database rows response payload and side effects
+
+Expected results:
+- Outcome matches requirement scope for: ADM-CFG: extended coverage item 5
+- Tenant boundaries respected for negative isolation cases
+
+Post-conditions:
+- Integration: Respawn reset; Unit: dispose db context
+
+Notes:
+- Automation target layer `api-integration` (see `docs/test-plan.md`)
+
+
+### TC-ADM-CFG-06: ADM-CFG: extended coverage item 6
+
+- Layer: manual-only
+- Priority: P3
+- Type: happy
+- Traces to: FR-002 config portability
+- Source code under test: `ExportLocationConfigQueryHandler`, `ImportLocationConfigCommandHandler`
+
+Preconditions:
+- System under test configured (see Layer)
+- Seeded data as needed per automation guide
+
+Test data:
+- Inputs bundle #6 (see Traces)
+
+Steps:
+1. Arrange state and authentication or anonymous context
+2. Execute MediatR handler or HTTP request per Layer
+3. Verify database rows response payload and side effects
+
+Expected results:
+- Outcome matches requirement scope for: ADM-CFG: extended coverage item 6
+- Tenant boundaries respected for negative isolation cases
+
+Post-conditions:
+- Integration: Respawn reset; Unit: dispose db context
+
+Notes:
+- Automation target layer `manual-only` (see `docs/test-plan.md`)
+
+
+### TC-ADM-CFG-07: ADM-CFG: extended coverage item 7
+
+- Layer: unit
+- Priority: P3
+- Type: happy
+- Traces to: FR-002 config portability
+- Source code under test: `ExportLocationConfigQueryHandler`, `ImportLocationConfigCommandHandler`
+
+Preconditions:
+- System under test configured (see Layer)
+- Seeded data as needed per automation guide
+
+Test data:
+- Inputs bundle #7 (see Traces)
+
+Steps:
+1. Arrange state and authentication or anonymous context
+2. Execute MediatR handler or HTTP request per Layer
+3. Verify database rows response payload and side effects
+
+Expected results:
+- Outcome matches requirement scope for: ADM-CFG: extended coverage item 7
+- Tenant boundaries respected for negative isolation cases
+
+Post-conditions:
+- Integration: Respawn reset; Unit: dispose db context
+
+Notes:
+- Automation target layer `unit` (see `docs/test-plan.md`)
+
+
+### TC-ADM-CFG-08: ADM-CFG: extended coverage item 8
+
+- Layer: api-integration
+- Priority: P3
+- Type: happy
+- Traces to: FR-002 config portability
+- Source code under test: `ExportLocationConfigQueryHandler`, `ImportLocationConfigCommandHandler`
+
+Preconditions:
+- System under test configured (see Layer)
+- Seeded data as needed per automation guide
+
+Test data:
+- Inputs bundle #8 (see Traces)
+
+Steps:
+1. Arrange state and authentication or anonymous context
+2. Execute MediatR handler or HTTP request per Layer
+3. Verify database rows response payload and side effects
+
+Expected results:
+- Outcome matches requirement scope for: ADM-CFG: extended coverage item 8
+- Tenant boundaries respected for negative isolation cases
+
+Post-conditions:
+- Integration: Respawn reset; Unit: dispose db context
+
+Notes:
+- Automation target layer `api-integration` (see `docs/test-plan.md`)
+

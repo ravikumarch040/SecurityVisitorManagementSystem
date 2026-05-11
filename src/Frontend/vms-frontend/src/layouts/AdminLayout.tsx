@@ -21,7 +21,7 @@ export default function AdminLayout() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
+    <div data-testid="admin-layout" style={{ display: 'flex', minHeight: '100vh' }}>
       <aside style={{ width: '240px', background: '#1e293b', color: 'white', padding: '1rem 0', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: '0 1rem 1.5rem', borderBottom: '1px solid #334155' }}>
           <h2 style={{ fontSize: '1.125rem', fontWeight: 700 }}>VMS</h2>
@@ -29,7 +29,7 @@ export default function AdminLayout() {
         </div>
         <nav style={{ flex: 1, padding: '1rem 0' }}>
           {navItems.map(({ to, icon: Icon, label }) => (
-            <Link key={to} to={to} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.625rem 1rem', color: '#cbd5e1', textDecoration: 'none', fontSize: '0.875rem' }}>
+            <Link key={to} to={to} data-testid={`nav-${label.toLowerCase()}`} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.625rem 1rem', color: '#cbd5e1', textDecoration: 'none', fontSize: '0.875rem' }}>
               <Icon size={18} />
               {label}
             </Link>
@@ -37,7 +37,7 @@ export default function AdminLayout() {
         </nav>
         <div style={{ padding: '1rem', borderTop: '1px solid #334155' }}>
           <p style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{user?.fullName}</p>
-          <button onClick={handleLogout} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem', background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '0.875rem', padding: 0 }}>
+          <button data-testid="signout-button" onClick={handleLogout} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem', background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '0.875rem', padding: 0 }}>
             <LogOut size={16} /> Sign Out
           </button>
         </div>
