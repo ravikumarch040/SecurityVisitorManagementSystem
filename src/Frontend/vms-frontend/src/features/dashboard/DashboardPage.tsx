@@ -1,0 +1,36 @@
+import { Users, LogIn, LogOut, AlertTriangle, Package } from 'lucide-react';
+
+const stats = [
+  { label: 'On-Site Visitors', value: '—', icon: Users, color: '#2563eb' },
+  { label: 'Expected Today', value: '—', icon: LogIn, color: '#16a34a' },
+  { label: 'Checked Out', value: '—', icon: LogOut, color: '#6b7280' },
+  { label: 'Active Alerts', value: '—', icon: AlertTriangle, color: '#dc2626' },
+  { label: 'Pending Deliveries', value: '—', icon: Package, color: '#d97706' },
+];
+
+export default function DashboardPage() {
+  return (
+    <div>
+      <h1 style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '1.5rem' }}>Dashboard</h1>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
+        {stats.map(({ label, value, icon: Icon, color }) => (
+          <div key={label} style={{ background: 'white', borderRadius: '8px', padding: '1.25rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div>
+                <p style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</p>
+                <p style={{ fontSize: '1.75rem', fontWeight: 700, marginTop: '0.25rem' }}>{value}</p>
+              </div>
+              <div style={{ background: `${color}15`, padding: '0.5rem', borderRadius: '8px' }}>
+                <Icon size={20} color={color} />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ background: 'white', borderRadius: '8px', padding: '1.25rem', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+        <h2 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1rem' }}>Recent Visitors</h2>
+        <p style={{ color: '#64748b' }}>No visitors checked in yet. Data will appear here once the system is connected.</p>
+      </div>
+    </div>
+  );
+}
