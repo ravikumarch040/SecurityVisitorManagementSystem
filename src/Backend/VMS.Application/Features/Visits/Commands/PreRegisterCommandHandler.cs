@@ -19,6 +19,7 @@ public class PreRegisterCommandHandler : IRequestHandler<PreRegisterCommand, Res
     public async Task<Result<VisitDto>> Handle(PreRegisterCommand request, CancellationToken cancellationToken)
     {
         var visit = await _context.Visits
+            .IgnoreQueryFilters()
             .Include(v => v.Visitor)
             .Include(v => v.Location)
             .Include(v => v.VisitorType)

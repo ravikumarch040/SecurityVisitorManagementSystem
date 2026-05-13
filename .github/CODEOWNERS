@@ -1,0 +1,8 @@
+# Default owners — replace @org/team with your GitHub team or usernames
+* @org/vms-maintainers
+
+/docs/ @org/vms-maintainers
+/src/Backend/ @org/vms-backend
+/src/Frontend/ @org/vms-frontend
+/infrastructure/ @org/vms-platform
+/.github/ @org/vms-platform

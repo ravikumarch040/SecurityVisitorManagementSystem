@@ -7,6 +7,8 @@ Welcome to the comprehensive documentation for the Security & Visitor Management
 ### 🚀 Getting Started
 - **[Onboarding Guide](onboarding.md)** - Set up your development environment and run the system locally
 - **[Project Overview](project-overview.md)** - Goals, scope, and success criteria
+- **[V1 requirements status](v1-requirements-status.md)** - FR traceability vs code (living document)
+- **[Documentation STATUS](STATUS.md)** - Which docs are aspirational vs implemented
 - **[Architecture](architecture.md)** - System design and technology stack
 
 ### 📋 Requirements & Design

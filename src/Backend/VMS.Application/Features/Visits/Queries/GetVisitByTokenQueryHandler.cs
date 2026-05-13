@@ -18,6 +18,7 @@ public class GetVisitByTokenQueryHandler : IRequestHandler<GetVisitByTokenQuery,
     public async Task<Result<VisitDto>> Handle(GetVisitByTokenQuery request, CancellationToken cancellationToken)
     {
         var visit = await _context.Visits
+            .IgnoreQueryFilters()
             .AsNoTracking()
             .Include(v => v.Visitor)
             .Include(v => v.Location)

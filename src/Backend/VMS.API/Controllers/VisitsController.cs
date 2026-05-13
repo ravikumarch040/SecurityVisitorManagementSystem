@@ -102,9 +102,7 @@ public class VisitsController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> WalkInCheckIn([FromBody] WalkInCheckInRequest request)
     {
-        var tenantId = _currentUser.TenantId ?? Guid.Empty;
         var command = new WalkInCheckInCommand(
-            tenantId,
             request.VisitorFirstName, request.VisitorLastName,
             request.VisitorEmail, request.VisitorPhone, request.VisitorCompany,
             request.LocationId, request.VisitorTypeId, request.EntryPointId,

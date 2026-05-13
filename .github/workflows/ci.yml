@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        continue-on-error: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Restore
+        run: dotnet restore VMS.sln
+      - name: Build
+        run: dotnet build VMS.sln -c Release --no-restore
+      - name: Vulnerable packages
+        run: dotnet list VMS.sln package --vulnerable --include-transitive 2>/dev/null || true
+        continue-on-error: true
+      - name: Unit tests
+        run: dotnet test tests/VMS.UnitTests/VMS.UnitTests.csproj -c Release --no-build --verbosity minimal
+      - name: Integration tests
+        run: dotnet test tests/VMS.IntegrationTests/VMS.IntegrationTests.csproj -c Release --no-build --verbosity minimal
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/Frontend/vms-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: src/Frontend/vms-frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm audit --audit-level=high || true
+        continue-on-error: true

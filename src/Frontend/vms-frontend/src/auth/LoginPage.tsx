@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { authApi } from '../api/auth';
+import { parseTokensFromAuthPayload } from '../utils/storedToken';
 import toast from 'react-hot-toast';
 
 export default function LoginPage() {
@@ -16,7 +17,16 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const { data } = await authApi.login({ email, password });
-      login(data.accessToken, data.refreshToken, {
+      const { accessToken, refreshToken } = parseTokensFromAuthPayload(data);
+      // #region agent log
+      const d = data as unknown as Record<string, unknown>;
+      fetch('http://127.0.0.1:7661/ingest/f46c09a9-e12e-4b8b-88c5-eea17ac11154',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'2028bb'},body:JSON.stringify({sessionId:'2028bb',runId:'post-fix',hypothesisId:'H1',location:'LoginPage.tsx:login_ok',message:'login_response_shape',data:{keys:Object.keys(d).sort(),camelAccessLen:typeof d.accessToken==='string'?String(d.accessToken).length:null,pascalAccessLen:typeof d.AccessToken==='string'?String(d.AccessToken).length:null,parsedAccessLen:accessToken.length},timestamp:Date.now()})}).catch(()=>{});
+      // #endregion
+      if (!accessToken) {
+        toast.error('Login response missing access token.');
+        return;
+      }
+      login(accessToken, refreshToken || '', {
         userId: data.userId,
         email: data.email,
         fullName: data.fullName,

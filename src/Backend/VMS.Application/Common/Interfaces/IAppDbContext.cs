@@ -27,5 +27,6 @@ public interface IAppDbContext
     DbSet<AuditLog> AuditLogs { get; }
     DbSet<DataRetentionPolicy> DataRetentionPolicies { get; }
     DbSet<WebhookSubscription> WebhookSubscriptions { get; }
+    DbSet<RefreshToken> RefreshTokens { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

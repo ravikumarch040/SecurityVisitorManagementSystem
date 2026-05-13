@@ -39,4 +39,38 @@ public class AuthController : ControllerBase
 
         return Ok(result.Value);
     }
+
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest request)
+    {
+        var result = await _mediator.Send(new ExchangeRefreshTokenCommand(request.RefreshToken));
+        if (result.IsFailure)
+            return Unauthorized(new { error = result.Error });
+        return Ok(result.Value);
+    }
+
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout([FromBody] LogoutRequest request)
+    {
+        var result = await _mediator.Send(new LogoutCommand(request.RefreshToken));
+        if (result.IsFailure)
+            return BadRequest(new { error = result.Error });
+        return NoContent();
+    }
+
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
+    {
+        await _mediator.Send(new ForgotPasswordCommand(request.Email));
+        return NoContent();
+    }
+
+    [HttpPost("confirm-email")]
+    public async Task<IActionResult> ConfirmEmail([FromBody] ConfirmEmailRequest request)
+    {
+        var result = await _mediator.Send(new ConfirmEmailCommand(request.UserId, request.Token));
+        if (result.IsFailure)
+            return BadRequest(new { error = result.Error });
+        return NoContent();
+    }
 }

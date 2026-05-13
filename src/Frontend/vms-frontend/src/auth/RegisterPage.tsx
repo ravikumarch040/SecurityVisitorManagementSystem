@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { authApi } from '../api/auth';
+import { parseTokensFromAuthPayload } from '../utils/storedToken';
 import toast from 'react-hot-toast';
 
 export default function RegisterPage() {
@@ -15,7 +16,12 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const { data } = await authApi.register(form);
-      login(data.accessToken, data.refreshToken, {
+      const { accessToken, refreshToken } = parseTokensFromAuthPayload(data);
+      if (!accessToken) {
+        toast.error('Registration response missing access token.');
+        return;
+      }
+      login(accessToken, refreshToken || '', {
         userId: data.userId,
         email: data.email,
         fullName: data.fullName,

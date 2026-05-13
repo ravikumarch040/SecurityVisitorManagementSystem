@@ -13,15 +13,21 @@ public class CreateVisitInvitationCommandHandler : IRequestHandler<CreateVisitIn
     private readonly IAppDbContext _context;
     private readonly IQrCodeService _qrCodeService;
     private readonly IEmailService _emailService;
+    private readonly IAuditService _auditService;
+    private readonly IWebhookDispatchService _webhookDispatchService;
 
     public CreateVisitInvitationCommandHandler(
         IAppDbContext context,
         IQrCodeService qrCodeService,
-        IEmailService emailService)
+        IEmailService emailService,
+        IAuditService auditService,
+        IWebhookDispatchService webhookDispatchService)
     {
         _context = context;
         _qrCodeService = qrCodeService;
         _emailService = emailService;
+        _auditService = auditService;
+        _webhookDispatchService = webhookDispatchService;
     }
 
     public async Task<Result<VisitDto>> Handle(CreateVisitInvitationCommand request, CancellationToken cancellationToken)
@@ -82,6 +88,11 @@ public class CreateVisitInvitationCommandHandler : IRequestHandler<CreateVisitIn
 
         var location = await _context.Locations.FindAsync(new object[] { request.LocationId }, cancellationToken);
         var visitorType = await _context.VisitorTypes.FindAsync(new object[] { request.VisitorTypeId }, cancellationToken);
+
+        await _auditService.LogAsync("Visit.Invited", nameof(Visit), visit.Id.ToString(), cancellationToken: cancellationToken);
+        await _webhookDispatchService.DispatchAsync(request.TenantId, "visit.invited",
+            new { visitId = visit.Id, visitorId = visitor.Id, locationId = visit.LocationId },
+            cancellationToken);
 
         return Result.Success(new VisitDto(
             visit.Id, visitor.Id, visitor.FullName, visitor.Company, null,

@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 using VMS.Application.Common.Interfaces;
@@ -54,6 +56,15 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<Au
         var refreshToken = _tokenService.GenerateRefreshToken();
         var roles = await _userManager.GetRolesAsync(user);
 
+        var refreshHash = HashRefresh(refreshToken);
+        _context.RefreshTokens.Add(new RefreshToken
+        {
+            UserId = user.Id,
+            TokenHash = refreshHash,
+            ExpiresAt = DateTimeOffset.UtcNow.AddDays(14),
+        });
+        await _context.SaveChangesAsync(cancellationToken);
+
         return Result.Success(new AuthResponse(
             accessToken,
             refreshToken,
@@ -63,4 +74,7 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<Au
             user.FullName,
             roles));
     }
+
+    private static string HashRefresh(string token) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
 }

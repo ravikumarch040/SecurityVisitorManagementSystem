@@ -42,7 +42,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=vms_db;Username=vms_user;Password=vms_password
       - ConnectionStrings__Redis=redis:6379
-      - Jwt__Secret=YourSuperSecretKeyThatIsAtLeast32CharactersLong!
+      - Jwt__Secret=${JWT_SECRET:-DevelopmentJwtSecretKeyAtLeast32CharactersLong!!}
       - Jwt__Issuer=VMS
       - Jwt__Audience=VMS-Client
       - Cors__Origins=http://localhost:5173,http://localhost:3000

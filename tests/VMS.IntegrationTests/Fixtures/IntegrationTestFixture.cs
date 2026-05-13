@@ -46,7 +46,7 @@ public sealed class IntegrationTestFixture : IAsyncLifetime
         if (await db.EntryPoints.AnyAsync())
             return;
 
-        var location = await db.Locations.AsNoTracking().FirstOrDefaultAsync();
+        var location = await db.Locations.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync();
         if (location == null)
             return;
 

@@ -2,6 +2,8 @@
 
 This document tracks current system limitations, known bugs, and temporary workarounds for the Security & Visitor Management System.
 
+> **Accuracy note** (see [STATUS.md](STATUS.md)): Sections below may describe Kubernetes, Prometheus, or scale scenarios as **templates or forward-looking runbooks**. Your deployment may use single-node Docker Compose; verify each workaround applies to your environment before executing.
+
 ## Critical Issues
 
 ### 1. Database Connection Pool Exhaustion Under High Load

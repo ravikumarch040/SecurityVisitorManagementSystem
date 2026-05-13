@@ -43,7 +43,7 @@ internal static class IntegrationDbHelper
     {
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var visit = await db.Visits.FindAsync(visitId);
+        var visit = await db.Visits.IgnoreQueryFilters().FirstOrDefaultAsync(v => v.Id == visitId);
         return visit?.InvitationToken ?? throw new InvalidOperationException("Visit not found");
     }
 
@@ -58,7 +58,7 @@ internal static class IntegrationDbHelper
     {
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var ep = await db.EntryPoints.AsNoTracking().FirstAsync();
+        var ep = await db.EntryPoints.IgnoreQueryFilters().AsNoTracking().FirstAsync();
         return ep.Id;
     }
 
@@ -66,7 +66,7 @@ internal static class IntegrationDbHelper
     {
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        return await db.Locations.AsNoTracking().OrderBy(x => x.Name).FirstAsync();
+        return await db.Locations.IgnoreQueryFilters().AsNoTracking().OrderBy(x => x.Name).FirstAsync();
     }
 
     public static async Task<Guid> GetTenantIdAsync(IServiceProvider services)

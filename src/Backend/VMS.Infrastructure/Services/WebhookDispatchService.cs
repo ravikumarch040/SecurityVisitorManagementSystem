@@ -38,7 +38,7 @@ public class WebhookDispatchService : IWebhookDispatchService
 
             try
             {
-                var client = _httpClientFactory.CreateClient();
+                var client = _httpClientFactory.CreateClient("WebhookOutbound");
                 var content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
 
                 using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(sub.Secret));

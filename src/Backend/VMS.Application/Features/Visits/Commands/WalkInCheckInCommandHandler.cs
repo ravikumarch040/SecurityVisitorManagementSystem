@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using VMS.Application.Common;
 using VMS.Application.Common.Interfaces;
 using VMS.Application.DTOs.Visits;
 using VMS.Domain.Entities;
@@ -12,17 +13,35 @@ public class WalkInCheckInCommandHandler : IRequestHandler<WalkInCheckInCommand,
 {
     private readonly IAppDbContext _context;
     private readonly IQrCodeService _qrCodeService;
+    private readonly IAuditService _auditService;
+    private readonly IWebhookDispatchService _webhookDispatchService;
 
-    public WalkInCheckInCommandHandler(IAppDbContext context, IQrCodeService qrCodeService)
+    public WalkInCheckInCommandHandler(
+        IAppDbContext context,
+        IQrCodeService qrCodeService,
+        IAuditService auditService,
+        IWebhookDispatchService webhookDispatchService)
     {
         _context = context;
         _qrCodeService = qrCodeService;
+        _auditService = auditService;
+        _webhookDispatchService = webhookDispatchService;
     }
 
     public async Task<Result<VisitDto>> Handle(WalkInCheckInCommand request, CancellationToken cancellationToken)
     {
+        var location = await _context.Locations
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(l => l.Id == request.LocationId, cancellationToken);
+        if (location == null)
+            return Result.Failure<VisitDto>("Location not found.");
+
+        var tenantId = location.TenantId;
+
         var visitor = await _context.Visitors
-            .FirstOrDefaultAsync(v => v.TenantId == request.TenantId
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(v => v.TenantId == tenantId
                 && v.FirstName == request.VisitorFirstName
                 && v.LastName == request.VisitorLastName
                 && v.Email == request.VisitorEmail, cancellationToken);
@@ -31,7 +50,7 @@ public class WalkInCheckInCommandHandler : IRequestHandler<WalkInCheckInCommand,
         {
             visitor = new Visitor
             {
-                TenantId = request.TenantId,
+                TenantId = tenantId,
                 FirstName = request.VisitorFirstName,
                 LastName = request.VisitorLastName,
                 Email = request.VisitorEmail,
@@ -42,9 +61,19 @@ public class WalkInCheckInCommandHandler : IRequestHandler<WalkInCheckInCommand,
             await _context.SaveChangesAsync(cancellationToken);
         }
 
+        var entries = await _context.WatchlistEntries
+            .IgnoreQueryFilters()
+            .Where(w => w.TenantId == tenantId && w.IsActive
+                && (w.ExpiresAt == null || w.ExpiresAt > DateTime.UtcNow))
+            .ToListAsync(cancellationToken);
+
+        var hit = WatchlistScreening.FindFirstHit(entries, visitor);
+        if (hit is { IsBlocked: true })
+            return Result.Failure<VisitDto>("Visitor matches a blocked watchlist entry and cannot check in.");
+
         var visit = new Visit
         {
-            TenantId = request.TenantId,
+            TenantId = tenantId,
             VisitorId = visitor.Id,
             LocationId = request.LocationId,
             VisitorTypeId = request.VisitorTypeId,
@@ -62,6 +91,22 @@ public class WalkInCheckInCommandHandler : IRequestHandler<WalkInCheckInCommand,
         visit.QrCode = _qrCodeService.GenerateVisitQrContent(visit.Id);
         await _context.SaveChangesAsync(cancellationToken);
 
+        if (hit != null)
+        {
+            _context.SecurityAlerts.Add(new SecurityAlert
+            {
+                TenantId = tenantId,
+                LocationId = visit.LocationId,
+                VisitId = visit.Id,
+                WatchlistEntryId = hit.Id,
+                AlertType = AlertType.WatchlistHit,
+                Severity = AlertSeverity.High,
+                Title = "Watchlist match on walk-in check-in",
+                Message = $"Matched watchlist entry {hit.FullName}",
+                IsResolved = false
+            });
+        }
+
         _context.VisitLogs.Add(new VisitLog
         {
             TenantId = visit.TenantId,
@@ -72,12 +117,20 @@ public class WalkInCheckInCommandHandler : IRequestHandler<WalkInCheckInCommand,
         });
         await _context.SaveChangesAsync(cancellationToken);
 
-        var location = await _context.Locations.FindAsync(new object[] { request.LocationId }, cancellationToken);
-        var visitorType = await _context.VisitorTypes.FindAsync(new object[] { request.VisitorTypeId }, cancellationToken);
+        var visitorType = await _context.VisitorTypes
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(vt => vt.Id == request.VisitorTypeId && vt.TenantId == tenantId, cancellationToken);
+
+        await _auditService.LogAsync("Visit.WalkInCheckedIn", nameof(Visit), visit.Id.ToString(),
+            cancellationToken: cancellationToken);
+        await _webhookDispatchService.DispatchAsync(tenantId, "visit.checked_in",
+            new { visitId = visit.Id, visitorId = visitor.Id, locationId = visit.LocationId, walkIn = true },
+            cancellationToken);
 
         return Result.Success(new VisitDto(
             visit.Id, visitor.Id, visitor.FullName, visitor.Company, null,
-            visit.LocationId, location?.Name ?? "", visitorType?.Name ?? "",
+            visit.LocationId, location.Name, visitorType?.Name ?? "",
             null, visit.Status, visit.Purpose,
             visit.ExpectedArrival, visit.CheckInTime, visit.CheckOutTime));
     }

@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using VMS.Application.Common.Interfaces;
 using VMS.Domain.Entities;
@@ -13,11 +14,13 @@ namespace VMS.Infrastructure.Identity;
 public class TokenService : ITokenService
 {
     private readonly IConfiguration _configuration;
+    private readonly IHostEnvironment _environment;
     private readonly UserManager<AppUser> _userManager;
 
-    public TokenService(IConfiguration configuration, UserManager<AppUser> userManager)
+    public TokenService(IConfiguration configuration, IHostEnvironment environment, UserManager<AppUser> userManager)
     {
         _configuration = configuration;
+        _environment = environment;
         _userManager = userManager;
     }
 
@@ -38,8 +41,8 @@ public class TokenService : ITokenService
 
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
-            _configuration["Jwt:Secret"] ?? throw new InvalidOperationException("JWT secret not configured")));
+        var key = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(JwtSecretResolver.Resolve(_configuration, _environment)));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(

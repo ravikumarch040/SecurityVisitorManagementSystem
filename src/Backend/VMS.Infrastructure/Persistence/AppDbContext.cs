@@ -37,37 +37,34 @@ public class AppDbContext : IdentityDbContext<AppUser>, IAppDbContext
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<DataRetentionPolicy> DataRetentionPolicies => Set<DataRetentionPolicy>();
     public DbSet<WebhookSubscription> WebhookSubscriptions => Set<WebhookSubscription>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
-        // Global query filters for multi-tenancy
-        if (_tenantContext.TenantId.HasValue)
-        {
-            var tenantId = _tenantContext.TenantId.Value;
-            builder.Entity<Location>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<EntryPoint>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<Visitor>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<VisitorType>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<WorkflowStep>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<CustomField>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<Visit>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<VisitDocument>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<VisitLog>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<WatchlistEntry>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<SecurityAlert>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<NotificationTemplate>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<Notification>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<EscalationRule>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<Questionnaire>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<QuestionnaireResponse>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<LegalDocument>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<Delivery>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<DataRetentionPolicy>().HasQueryFilter(e => e.TenantId == tenantId);
-            builder.Entity<WebhookSubscription>().HasQueryFilter(e => e.TenantId == tenantId);
-        }
+        // Global query filters — bind to ITenantContext per DbContext scope; compare Guid to Guid? (no .Value) to avoid nullable throws in translation.
+        builder.Entity<Location>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<EntryPoint>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<Visitor>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<VisitorType>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<WorkflowStep>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<CustomField>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<Visit>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<VisitDocument>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<VisitLog>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<WatchlistEntry>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<SecurityAlert>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<NotificationTemplate>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<Notification>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<EscalationRule>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<Questionnaire>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<QuestionnaireResponse>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<LegalDocument>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<Delivery>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<DataRetentionPolicy>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
+        builder.Entity<WebhookSubscription>().HasQueryFilter(e => e.TenantId == _tenantContext.TenantId);
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

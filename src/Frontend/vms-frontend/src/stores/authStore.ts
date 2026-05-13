@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { sanitizeStoredAccessToken } from '../utils/storedToken';
 
 interface AuthState {
   accessToken: string | null;
@@ -14,14 +15,21 @@ interface AuthState {
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
-  accessToken: localStorage.getItem('accessToken'),
+  accessToken: sanitizeStoredAccessToken(localStorage.getItem('accessToken')),
   user: localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')!) : null,
-  isAuthenticated: !!localStorage.getItem('accessToken'),
+  isAuthenticated: !!sanitizeStoredAccessToken(localStorage.getItem('accessToken')),
   login: (token, refreshToken, user) => {
-    localStorage.setItem('accessToken', token);
-    localStorage.setItem('refreshToken', refreshToken);
+    const at = sanitizeStoredAccessToken(typeof token === 'string' ? token : null);
+    const rtRaw = sanitizeStoredAccessToken(typeof refreshToken === 'string' ? refreshToken : null);
+    if (!at) {
+      return;
+    }
+    localStorage.setItem('accessToken', at);
+    if (rtRaw) {
+      localStorage.setItem('refreshToken', rtRaw);
+    }
     localStorage.setItem('user', JSON.stringify(user));
-    set({ accessToken: token, user, isAuthenticated: true });
+    set({ accessToken: at, user, isAuthenticated: true });
   },
   logout: () => {
     localStorage.removeItem('accessToken');

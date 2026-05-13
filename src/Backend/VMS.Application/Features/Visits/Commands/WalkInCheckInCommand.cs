@@ -5,7 +5,6 @@ using VMS.SharedKernel;
 namespace VMS.Application.Features.Visits.Commands;
 
 public record WalkInCheckInCommand(
-    Guid TenantId,
     string VisitorFirstName,
     string VisitorLastName,
     string? VisitorEmail,
